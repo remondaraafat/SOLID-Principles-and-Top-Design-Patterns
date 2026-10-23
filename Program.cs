@@ -1,159 +1,129 @@
-﻿using System.Text;
 using System;
-using Microsoft.Extensions.DependencyInjection;
-using System.Security.Cryptography.X509Certificates;
+using DesignPatterns.Adapter.RectangleAdapter;
+using DesignPatterns.Builder.UserBuilder;
+using DesignPatterns.Factory.SpaceShipFactory;
+using DesignPatterns.Singleton.NumberGenerator;
+using DesignPatterns.Singleton.NumberGeneratorThreadSafe;
+using DesignPatterns.Singleton.FileLogger;
+using DesignPatterns.StatePattern.PlayerState;
+using DesignPatterns.StrategyPattern.CalculateShippingCost;
+using DesignPatterns.StrategyPattern.CalculateShippingCost_UseDI;
+using DesignPatterns.StrategyPattern.CalculateShippingCost_IEnumerable_UseDI;
 
-public class HelloWorld
+public class Program
 {
     public static void Main(string[] args)
     {
-        //setup DI
-        var serviceCollection = new ServiceCollection();
+        Console.WriteLine("==================================================");
+        Console.WriteLine("    SOLID Principles and Top Design Patterns      ");
+        Console.WriteLine("==================================================");
+        Console.WriteLine("1.  Singleton - Number Generator (Eager & Lazy)");
+        Console.WriteLine("2.  Singleton - Number Generator (Thread-Safe)");
+        Console.WriteLine("3.  Singleton - File Logger");
+        Console.WriteLine("4.  Factory - SpaceShip Simple Factory & Factory Method");
+        Console.WriteLine("5.  Builder - User Builder");
+        Console.WriteLine("6.  Adapter - Rectangle Adapter");
+        Console.WriteLine("7.  State Pattern - Media Player");
+        Console.WriteLine("8.  Strategy Pattern - Shipping Cost Calculation");
+        Console.WriteLine("9.  Strategy Pattern - Shipping Cost with DI");
+        Console.WriteLine("10. Strategy Pattern - Shipping Cost with IEnumerable & DI");
+        Console.WriteLine("A.  Run All Examples");
+        Console.WriteLine("==================================================");
+        Console.Write("Enter your choice (1-10 or A to run all, Enter defaults to All): ");
 
-        // Register 
-        serviceCollection.AddKeyedTransient<IShippingCostStrategy, ShippingCostStrategyForUPS>(ShippingOptions.ups);
-        serviceCollection.AddKeyedTransient<IShippingCostStrategy, ShippingCostStrategyForFedEX>(ShippingOptions.fedex);
-        serviceCollection.AddKeyedTransient<IShippingCostStrategy, ShippingCostStrategyForPurulator>(ShippingOptions.purulator);
+        string? choice = Console.ReadLine()?.Trim().ToUpper();
 
-        // Build the provider
-        var serviceProvider = serviceCollection.BuildServiceProvider();
-        
-        Console.WriteLine("--- DI Strategy Validation Test ---");
-
-        Address dummyAddr = new Address();
-
-        var selectedOption = ShippingOptions.ups;
-
-        // ASK DI: Give me the strategy linked to the key 'ShippingOptions.ups'
-        var upsStrategy = serviceProvider.GetRequiredKeyedService<IShippingCostStrategy>(selectedOption);
-        //in case i don't have an enum to distinguish them 
-        IEnumerable<IShippingCostStrategy> _allStrategies; //use foreach to choose
-
-        Order validOrder = new Order(
-            selectedOption, 
-            dummyAddr, 
-            dummyAddr, 
-            upsStrategy // DI gave us the correct class
-        );
-
-        Console.WriteLine($"Valid Order Cost ({selectedOption}): {validOrder.cost}"); 
-
-        var anotherOption = ShippingOptions.fedex;
-        
-        // We just change the key, and DI finds the right class automatically
-        var fedExStrategy = serviceProvider.GetRequiredKeyedService<IShippingCostStrategy>(anotherOption);
-
-        Order fedExOrder = new Order(
-            anotherOption, 
-            dummyAddr, 
-            dummyAddr, 
-            fedExStrategy
-        );
-
-        Console.WriteLine($"Valid Order Cost ({anotherOption}): {fedExOrder.cost}");
-    }
-  //shipping class -change method -change the cost-each ethod has it's own strategy for cost 
-  //adress - shipping options -order(get )
-  public class Address
-{
-    public string? ContactName { get; set; }
-    public string? AddressLine { get; set; }
-    public string? City { get; set; }
-    public string? Region { get; set; }
-    public string? Country { get; set; }
-    public string? PostalCode { get; set; }
-}
-    public enum ShippingOptions
-    {
-        ups,
-        fedex,
-        purulator
-    }
-    public class Order
-    {
-        public ShippingOptions _shippingMethod;
-        public Address _destination;
-        public Address _origin;
-        public IShippingCostStrategy _costStrategy;
-        public Order(ShippingOptions shippingMethod,Address destination,Address origin,IShippingCostStrategy costStrategy)
+        switch (choice)
         {
-            _shippingMethod=shippingMethod;
-            _destination=destination;
-            _origin=origin;
-            _costStrategy=costStrategy;
-        }
-        public ShippingOptions ShippingOptions
-        {
-            get
-            {
-                return _shippingMethod;
-            }
-        }
-        public Address Origin
-        {
-            get
-            {
-                return _origin;
-            }
-        }
-        public Address Destination
-        {
-            get
-            {
-                return _destination;
-            }
-        }
-        public Double cost
-        {
-            get
-            {
-                return _costStrategy.CalcShippingCost(this);
-            }
-        }
-    }
-    public interface IShippingCostStrategy
-    {
-        public double CalcShippingCost(Order order);
-    }
-    public class ShippingCostStrategyForUPS : IShippingCostStrategy
-    {
-        public double CalcShippingCost(Order order)
-        {
-            if (order.ShippingOptions != ShippingOptions.ups)
-            {
-                throw new InvalidOperationException("Strategy Mismatch: You selected UPS Strategy, but the Order is marked as " + order.ShippingOptions);
-            }
-            
-            return 7.25;
-        }
-    }
-    public class ShippingCostStrategyForFedEX : IShippingCostStrategy
-    {
-        public double CalcShippingCost(Order order)
-        {
-            if (order.ShippingOptions != ShippingOptions.fedex)
-            {
-                throw new InvalidOperationException("Strategy Mismatch: You selected FedEx Strategy, but the Order is marked as " + order.ShippingOptions);
-            }
-
-            return 9.25;
+            case "1":
+                RunHeader("Singleton: Number Generator");
+                NumberGenerator.Run();
+                break;
+            case "2":
+                RunHeader("Singleton: Number Generator (Thread-Safe)");
+                NumberGeneratorThreadSafe.Run();
+                break;
+            case "3":
+                RunHeader("Singleton: File Logger");
+                FileLogger.Run();
+                break;
+            case "4":
+                RunHeader("Factory: SpaceShip Factory");
+                SpaceShipFactory.Run();
+                break;
+            case "5":
+                RunHeader("Builder: User Builder");
+                UserBuilderExample.Run();
+                break;
+            case "6":
+                RunHeader("Adapter: Rectangle Adapter");
+                RectangleAdapter.Run();
+                break;
+            case "7":
+                RunHeader("State Pattern: Media Player");
+                PlayerState.Run();
+                break;
+            case "8":
+                RunHeader("Strategy Pattern: Shipping Cost");
+                CalculateShippingCostStrategy.Run();
+                break;
+            case "9":
+                RunHeader("Strategy Pattern: Shipping Cost with DI");
+                CalculateShippingCostStrategyDI.Run();
+                break;
+            case "10":
+                RunHeader("Strategy Pattern: Shipping Cost with IEnumerable & DI");
+                CalculateShippingCostStrategyIEnumerableDI.Run();
+                break;
+            case "A":
+            default:
+                RunAll();
+                break;
         }
     }
 
-    public class ShippingCostStrategyForPurulator : IShippingCostStrategy
+    private static void RunAll()
     {
-        public double CalcShippingCost(Order order)
-        {
-            // CHECK
-            if (order.ShippingOptions != ShippingOptions.purulator)
-            {
-                throw new InvalidOperationException("Strategy Mismatch: You selected Purulator Strategy, but the Order is marked as " + order.ShippingOptions);
-            }
+        RunHeader("1. Singleton: Number Generator");
+        NumberGenerator.Run();
 
-            return 5.00;
-        }
+        RunHeader("2. Singleton: Number Generator (Thread-Safe)");
+        NumberGeneratorThreadSafe.Run();
+
+        RunHeader("3. Singleton: File Logger");
+        FileLogger.Run();
+
+        RunHeader("4. Factory: SpaceShip Factory");
+        SpaceShipFactory.Run();
+
+        RunHeader("5. Builder: User Builder");
+        UserBuilderExample.Run();
+
+        RunHeader("6. Adapter: Rectangle Adapter");
+        RectangleAdapter.Run();
+
+        RunHeader("7. State Pattern: Media Player");
+        PlayerState.Run();
+
+        RunHeader("8. Strategy Pattern: Shipping Cost");
+        CalculateShippingCostStrategy.Run();
+
+        RunHeader("9. Strategy Pattern: Shipping Cost with DI");
+        CalculateShippingCostStrategyDI.Run();
+
+        RunHeader("10. Strategy Pattern: Shipping Cost with IEnumerable & DI");
+        CalculateShippingCostStrategyIEnumerableDI.Run();
+
+        Console.WriteLine("\n==================================================");
+        Console.WriteLine("         All Examples Completed Successfully!     ");
+        Console.WriteLine("==================================================");
+    }
+
+    private static void RunHeader(string title)
+    {
+        Console.WriteLine();
+        Console.WriteLine("--------------------------------------------------");
+        Console.WriteLine($" >>> {title} <<< ");
+        Console.WriteLine("--------------------------------------------------");
     }
 }
-
-
-
